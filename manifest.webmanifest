@@ -1,0 +1,17 @@
+{
+  "name": "Adaptive Noise Masker",
+  "short_name": "Noise Masker",
+  "description": "A local-first adaptive noise masking web app.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#101312",
+  "theme_color": "#101312",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

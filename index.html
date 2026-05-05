@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101312">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Noise Masker">
+    <meta
+      name="description"
+      content="A local-first adaptive noise masking web app that listens to ambient sound and shapes masking noise in your browser."
+    >
+    <title>Adaptive Noise Masker</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="topbar" aria-label="アプリ操作">
+        <div>
+          <p class="kicker">Local-first masking tool</p>
+          <h1>Adaptive Noise Masker</h1>
+          <p class="intro-copy">Ambient sound stays on your device. The app shapes masking noise to make steady distractions feel less prominent.</p>
+        </div>
+        <button id="startButton" class="primary-button" type="button">
+          <span class="button-icon" aria-hidden="true">▶</span>
+          <span>Start</span>
+        </button>
+      </section>
+
+      <section class="status-strip" aria-label="現在の状態">
+        <div class="status-item">
+          <span class="status-label">Mic</span>
+          <strong id="micStatus">idle</strong>
+        </div>
+        <div class="status-item">
+          <span class="status-label">Profile</span>
+          <strong id="noiseProfile">balanced</strong>
+        </div>
+        <div class="status-item">
+          <span class="status-label">Dominant band</span>
+          <strong id="dominantBand">-- Hz</strong>
+        </div>
+        <div class="status-item">
+          <span class="status-label">Output</span>
+          <strong id="outputLevel">0%</strong>
+        </div>
+      </section>
+
+      <section class="trust-strip" aria-label="公開版の注意事項">
+        <div>
+          <strong>Privacy</strong>
+          <span>Mic audio is analyzed locally in the browser. No recording or upload.</span>
+        </div>
+        <div>
+          <strong>Safety</strong>
+          <span>Not a medical device. Keep volume low and stop if your ears feel tired.</span>
+        </div>
+        <div>
+          <strong>Awareness</strong>
+          <span>Do not use where alarms, traffic, or nearby voices must stay audible.</span>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <div class="visual-panel">
+          <div class="panel-header">
+            <div>
+              <p class="kicker">Live Spectrum</p>
+              <h2>Noise fingerprint</h2>
+            </div>
+            <div id="bandBadge" class="band-badge">listening paused</div>
+          </div>
+          <canvas id="spectrumCanvas" width="1200" height="520" aria-label="マイク入力の周波数スペクトラム"></canvas>
+          <div class="frequency-labels" aria-hidden="true">
+            <span>80</span>
+            <span>250</span>
+            <span>1k</span>
+            <span>4k</span>
+            <span>12k Hz</span>
+          </div>
+        </div>
+
+        <aside class="control-panel" aria-label="ノイズ生成設定">
+          <div class="control-group">
+            <label for="modeSelect">Mode</label>
+            <select id="modeSelect">
+              <option value="focus">Focus</option>
+              <option value="sleep">Sleep</option>
+              <option value="conversation">Conversation safe</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="micSelect">Mic input</label>
+            <select id="micSelect">
+              <option value="">Default microphone</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="volumeSlider">Masking volume <span id="volumeValue">28%</span></label>
+            <input id="volumeSlider" type="range" min="0" max="55" value="28">
+          </div>
+
+          <div class="control-group">
+            <label for="responseSlider">Response speed <span id="responseValue">medium</span></label>
+            <input id="responseSlider" type="range" min="1" max="10" value="5">
+          </div>
+
+          <div class="control-group">
+            <label for="warmthSlider">Tone warmth <span id="warmthValue">45%</span></label>
+            <input id="warmthSlider" type="range" min="0" max="100" value="45">
+          </div>
+
+          <div class="control-group">
+            <label for="sensitivitySlider">Mic sensitivity <span id="sensitivityValue">3.0x</span></label>
+            <input id="sensitivitySlider" type="range" min="1" max="8" step="0.5" value="3">
+          </div>
+
+          <div class="toggle-row">
+            <input id="safetyToggle" type="checkbox" checked>
+            <label for="safetyToggle">Safety cap</label>
+          </div>
+
+          <div class="meter-block">
+            <div class="meter-copy">
+              <span>Input energy</span>
+              <strong id="inputEnergy">0%</strong>
+            </div>
+            <div class="meter-track">
+              <div id="energyMeter" class="meter-fill"></div>
+            </div>
+          </div>
+
+          <div class="note">
+            <p>ローカル処理のみ。録音や送信はしません。これは騒音を物理的に消すものではなく、聞こえ方をマスキングする実験的なツールです。</p>
+            <p>低めの音量から始め、耳鳴り・痛み・詰まり感があれば停止してください。</p>
+            <p id="versionDetail">Version: public beta</p>
+            <p id="safetyDetail">Safety cap is active. Output is relative, not a dB measurement.</p>
+            <p id="micDetail">Mic permission has not been checked yet.</p>
+            <a id="originSwitchLink" class="origin-link" href="http://127.0.0.1:4173/">Try fresh mic permission</a>
+          </div>
+        </aside>
+      </section>
+
+      <footer class="site-footer">
+        <span>Open-source prototype for adaptive masking.</span>
+        <span>Use at your own discretion; always prioritize hearing safety and environmental awareness.</span>
+      </footer>
+    </main>
+
+    <script src="app.js?v=public-beta-20260504-1"></script>
+  </body>
+</html>
